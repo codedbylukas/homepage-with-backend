@@ -2,6 +2,7 @@ package routes
 
 import (
 	"errors"
+	"fmt"
 	"go-api/routesImplementation"
 	"log"
 	"net/http"
@@ -16,8 +17,14 @@ func SetupRoutes() error {
 	if err := os.MkdirAll("./logs", 0750); err != nil {
 		return err
 	}
+	now := time.Now()
+
+	filename := fmt.Sprintf("api-%04d-%02d-%02d_%02d-%02d-%02d.log",
+		now.Year(), now.Month(), now.Day(),
+		now.Hour(), now.Minute(), now.Second(),
+	)
 	file, err := os.OpenFile(
-		"./logs/api.log",
+		"./logs/"+filename,
 		os.O_CREATE|os.O_WRONLY|os.O_APPEND,
 		0640,
 	)
@@ -26,6 +33,11 @@ func SetupRoutes() error {
 	}
 	defer file.Close()
 	logger := log.New(file, "", log.LstdFlags)
+	db, err := routesImplementation.InitDatabase(logger)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
 
 	r := chi.NewRouter()
 	r.Use(middleware.RequestLogger(&middleware.DefaultLogFormatter{
@@ -34,6 +46,11 @@ func SetupRoutes() error {
 	}))
 
 	r.Use(middleware.Recoverer)
+	r.Post("/api/go/comments", routesImplementation.CommentsAddRoute(logger, db))
+	r.Get("/api/go/comments", routesImplementation.CommentsGetAllRoute(logger, db))
+	r.Post("/api/go/bugs", routesImplementation.BugsAddRoute(logger, db))
+	r.Get("/api/go/bugs", routesImplementation.BugsGetAllRoute(logger, db))
+
 
 	r.Post("/api/go/hash/sha512", routesImplementation.Sha512Route(logger))
 	r.Post("/api/go/hash/md5", routesImplementation.Md5Route(logger))

@@ -8,6 +8,8 @@ import { NumberGessingGame } from './number-gessing-game/number-gessing-game';
 import { ShoppingList } from './shopping-list/shopping-list';
 import { Encoding } from './encoding/encoding';
 import { Hashing } from './hashing/hashing';
+import { Comments } from './comments/comments';
+import { Bugs } from './bugs/bugs';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -38,6 +40,8 @@ describe('App', () => {
       'shopping-list',
       'encoding',
       'hashing',
+      'comments',
+      'bugs',
     ]);
     expect(routes.map((route) => route.component)).toEqual([
       Home,
@@ -46,6 +50,8 @@ describe('App', () => {
       ShoppingList,
       Encoding,
       Hashing,
+      Comments,
+      Bugs,
     ]);
   });
 });
